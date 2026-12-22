@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Ahmad AI Agent Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#071512; --bg2:#0b201b; --card:#102a24; --card2:#14342c;
+  --ink:#f2f7f3; --muted:#a9c4b8; --line:rgba(255,255,255,.12);
+  --green:#19c37d; --green2:#0e9f6e; --amber:#ffb020; --amber2:#ff8a00;
+  --red:#ff6b6b; --bubble:#173b32; --user:#0e9f6e;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#eef6f1;--bg2:#e2f0e7;--card:#ffffff;--card2:#f3faf5;--ink:#10231c;--muted:#557065;--line:rgba(16,35,28,.13);--bubble:#eef6f1;--shadow:0 18px 44px rgba(20,60,45,.14)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(25,195,125,.28),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(255,176,32,.18),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 42px}
+/* header */
+.top{display:flex;align-items:center;gap:14px;padding:8px 2px 16px}
+.avatar{width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:linear-gradient(135deg,var(--green),#087f5b 55%,var(--amber));display:grid;place-items:center;color:#fff;font-weight:900;font-size:28px;box-shadow:var(--shadow);position:relative}
+.avatar::after{content:"";position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid var(--bg)}
+.top h1{margin:0;font-size:clamp(24px,4.5vw,38px);letter-spacing:-.02em;line-height:1.05}
+.top h1 span{color:var(--green)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.livepill{margin-left:auto;flex:0 0 auto;background:rgba(25,195,125,.16);color:var(--green);border:1px solid rgba(25,195,125,.45);padding:8px 13px;border-radius:999px;font-weight:800;font-size:13px;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,195,125,.5)}70%{box-shadow:0 0 0 9px rgba(25,195,125,0)}100%{box-shadow:0 0 0 0 rgba(25,195,125,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}html{scroll-behavior:auto}}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.tab svg{width:18px;height:18px}
+.tab.active{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border-color:transparent}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+/* chat */
+.chatcard{overflow:hidden}
+.chathead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.chathead strong{font-size:18px}
+.chathead small{display:block;color:var(--muted);margin-top:2px}
+.clearbtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font-weight:700}
+.messages{height:min(56vh,560px);min-height:380px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,transparent,rgba(25,195,125,.04))}
+.msg{max-width:84%;padding:13px 15px;border-radius:18px;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-size:15.5px}
+.msg.bot{background:var(--bubble);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.user{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.msg b{color:var(--amber)}
+.msg.user b{color:#fff}
+.typing{align-self:flex-start;background:var(--bubble);border:1px solid var(--line);padding:13px 16px;border-radius:18px;border-bottom-left-radius:6px;display:none;gap:5px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px}
+.chip{border:1px solid rgba(25,195,125,.4);background:rgba(25,195,125,.1);color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:600;font-size:14px}
+.composer{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);align-items:flex-end}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:16px;padding:13px 14px;min-height:50px;max-height:120px;outline:none}
+.composer textarea:focus{border-color:var(--green)}
+.send{flex:0 0 auto;width:52px;height:52px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#231300;display:grid;place-items:center}
+.send svg{width:24px;height:24px}
+.hint{padding:0 18px 16px;color:var(--muted);font-size:13.5px;line-height:1.5}
+/* tools layout */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.msg{max-width:92%}.livepill{display:none}}
+.tool{padding:20px}
+.tool h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+.tool .sub{color:var(--muted);margin:0 0 16px;line-height:1.55}
+label{display:block;font-weight:700;margin:14px 0 7px;font-size:14.5px}
+input[type=text],input[type=number],select,textarea.field{width:100%;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:14px;padding:12px 13px;min-height:48px;outline:none}
+textarea.field{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea.field:focus{border-color:var(--green)}
+.btn{border:none;border-radius:14px;padding:13px 18px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;width:100%;margin-top:16px;font-size:16px}
+.btn.amber{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#231300}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btnrow .btn{margin-top:16px}
+canvas.preview{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);background:#0b201b}
+.videowrap{max-width:340px;margin:0 auto}
+.status{margin-top:12px;color:var(--muted);line-height:1.55;font-size:14.5px;min-height:22px}
+.status a{color:var(--green);font-weight:800}
+.output{margin-top:16px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.output:empty{display:none}
+.result{margin-top:16px;border-radius:16px;padding:18px;background:linear-gradient(135deg,rgba(25,195,125,.18),rgba(255,176,32,.14));border:1px solid rgba(25,195,125,.4);line-height:1.7}
+.result .big{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.result.bad{background:rgba(255,107,107,.13);border-color:rgba(255,107,107,.5)}
+/* guide */
+.steps{display:grid;gap:14px}
+.step{display:flex;gap:16px;padding:20px;align-items:flex-start}
+.num{flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#231300;font-weight:900;font-size:20px;display:grid;place-items:center}
+.step h3{margin:2px 0 6px;font-size:19px}
+.step p{margin:0;color:var(--muted);line-height:1.65}
+.warn{padding:18px 20px;border-radius:20px;background:rgba(255,176,32,.13);border:1px solid rgba(255,176,32,.5);line-height:1.65;margin-top:14px}
+.foot{text-align:center;color:var(--muted);margin-top:26px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="avatar" aria-hidden="true">A</div>
+    <div>
+      <h1>Ahmad <span>AI Agent</span></h1>
+      <p>Roman Urdu assistant — chat, video, poster, caption aur dukaan ke kaam</p>
+    </div>
+    <div class="livepill"><span class="dot"></span> LIVE</div>
+  </header>
+
+  <nav class="tabs" aria-label="Tools">
+    <button class="tab active" data-panel="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat</button>
+    <button class="tab" data-panel="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg>Video Banao</button>
+    <button class="tab" data-panel="poster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Poster</button>
+    <button class="tab" data-panel="caption"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Caption</button>
+    <button class="tab" data-panel="munafa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>Munafa</button>
+    <button class="tab" data-panel="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg>Live Guide</button>
+  </nav>
+
+  <!-- CHAT -->
+  <section class="panel active" id="panel-chat">
+    <div class="card chatcard">
+      <div class="chathead">
+        <div><strong>Ahmad AI Agent se baat karein</strong><small>Command likhein — caption, kahani, video script, dukaan ka plan, hisaab…</small></div>
+        <button class="clearbtn" id="clearChat">Chat saaf karein</button>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer">
+        <textarea id="chatInput" rows="1" placeholder="Yahan command likhein… masalan: khargosh par caption banao" aria-label="Command likhein"></textarea>
+        <button class="send" type="submit" aria-label="Bhejein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+      </form>
+      <p class="hint">Ye version seedha browser mein chalta hai — is ke tools (video, poster, caption, calculator) asal mein kaam karte hain. Har sawal samajhne wala bara AI dimagh lagane ke liye <b>Live Guide</b> wala tab dekhein, wahan step by step tareeqa diya hai.</p>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="panel" id="panel-video">
+    <div class="grid">
+      <div class="card tool">
+        <h2>Video Banao</h2>
+        <p class="sub">Title likhein, theme chunein — Ahmad AI Agent aap ke liye chhoti si animated video (9:16, Reels / TikTok size) bana kar download ke liye de dega.</p>
+        <label for="vidTitle">Video ka title</label>
+        <input type="text" id="vidTitle" value="Khargosh ne race jeet li!" maxlength="60">
+        <label for="vidSub">Neeche wali line</label>
+        <input type="text" id="vidSub" value="Ahmad AI Agent ki taraf se" maxlength="60">
+        <label for="vidTheme">Theme</label>
+        <select id="vidTheme">
+          <option value="khargosh">Khargosh ki race (kids cartoon)</option>
+          <option value="dukaan">Dukaan ka ad</option>
+          <option value="motivation">Motivational quote</option>
+        </select>
+        <div class="btnrow">
+          <button class="btn ghost" id="vidPlay" type="button">Preview chalao</button>
+          <button class="btn amber" id="vidRecord" type="button">Video banao + Download</button>
+        </div>
+        <p class="status" id="vidStatus">Preview dekh kar phir “Video banao” dabayein. Video banne mein takreeban 6 second lagenge.</p>
+      </div>
+      <div class="card tool">
+        <div class="videowrap"><canvas class="preview" id="vidCanvas" width="540" height="960" aria-label="Video preview"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POSTER -->
+  <section class="panel" id="panel-poster">
+    <div class="grid">
+      <div class="card tool">
+        <h2>Poster Banao</h2>
+        <p class="sub">Facebook post, WhatsApp status ya dukaan ke liye poster — likhein, rang chunein, PNG download karein.</p>
+        <label for="postTitle">Bara title</label>
+        <input type="text" id="postTitle" value="Ahmad Fast Food" maxlength="40">
+        <label for="postSub">Chhoti line</label>
+        <input type="text" id="postSub" value="Garam, taaza aur mazedaar — aaj hi order karein!" maxlength="80">
+        <label for="postFoot">Neeche wali line (number / page ka naam)</label>
+        <input type="text" id="postFoot" value="Facebook Page: Ahmad" maxlength="50">
+        <label for="postTheme">Rang</label>
+        <select id="postTheme">
+          <option value="green">Hara + Sunahra</option>
+          <option value="sunset">Narangi sunset</option>
+          <option value="night">Neela raat wala</option>
+          <option value="pink">Gulabi cartoon</option>
+        </select>
+        <button class="btn amber" id="postDownload" type="button">Poster download karein (PNG)</button>
+        <p class="status" id="postStatus"></p>
+      </div>
+      <div class="card tool">
+        <canvas class="preview" id="postCanvas" width="1080" height="1080" aria-label="Poster preview"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPTION -->
+  <section class="panel" id="panel-caption">
+    <div class="card tool">
+      <h2>Caption + Hashtags</h2>
+      <p class="sub">Video ya photo ka topic likhein, Ahmad AI Agent Facebook / TikTok ke liye caption bana dega.</p>
+      <label for="capTopic">Topic</label>
+      <input type="text" id="capTopic" value="khargosh aur billi ki chai" maxlength="80">
+      <label for="capMood">Style</label>
+      <select id="capMood">
+        <option value="funny">Funny / hansne wala</option>
+        <option value="kids">Kids cartoon</option>
+        <option value="dukaan">Dukaan / sale</option>
+        <option value="motivation">Motivational</option>
+      </select>
+      <div class="btnrow">
+        <button class="btn" id="capMake" type="button">Caption banao</button>
+        <button class="btn ghost" id="capCopy" type="button">Copy karein</button>
+      </div>
+      <div class="output" id="capOut"></div>
+      <p class="status" id="capStatus"></p>
+    </div>
+  </section>
+
+  <!-- MUNAFA -->
+  <section class="panel" id="panel-munafa">
+    <div class="card tool">
+      <h2>Munafa Calculator</h2>
+      <p class="sub">Product bechne se pehle hisaab karein — ek order par kitna bachega?</p>
+      <div class="grid">
+        <div>
+          <label for="mPrice">Bechne ki qeemat (Rs)</label>
+          <input type="number" id="mPrice" value="2499" min="0">
+          <label for="mCost">Supplier / kharcha (Rs)</label>
+          <input type="number" id="mCost" value="1500" min="0">
+        </div>
+        <div>
+          <label for="mDelivery">Delivery (Rs)</label>
+          <input type="number" id="mDelivery" value="250" min="0">
+          <label for="mAd">Ad kharcha per order (Rs)</label>
+          <input type="number" id="mAd" value="200" min="0">
+        </div>
+      </div>
+      <label for="mOrders">Roz kitne orders?</label>
+      <input type="number" id="mOrders" value="5" min="0">
+      <div class="result" id="mResult"></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="panel" id="panel-guide">
+    <div class="steps">
+      <div class="card step"><div class="num">1</div><div>
+        <h3>Pehle sach baat samjhein</h3>
+        <p>Bilkul Muse jaisa agent — apna computer, browser, memory, khud video banana — ek shakhs akele nahi bana sakta, ye bari team aur servers ka kaam hai. Lekin <b>apna AI assistant app</b> aap zaroor bana sakte hain jo doston ke phone par live chale. Tareeqa neeche hai.</p>
+      </div></div>
+      <div class="card step"><div class="num">2</div><div>
+        <h3>AI dimagh ki API lein</h3>
+        <p>Google AI Studio se <b>Gemini API key</b> free mein milti hai (shuruaat ke liye kaafi hai). OpenAI ki API ke liye card se payment chahiye. Free limit khatam ho to paise lagte hain — ye pehle din se zehen mein rakhein.</p>
+      </div></div>
+      <div class="card step"><div class="num">3</div><div>
+        <h3>App banayein</h3>
+        <p>Aasaan tareeqa: no-code tool jaise <b>Botpress</b> ya <b>Voiceflow</b> — bina code ke chat agent ban jata hai. Mushkil lekin taqatwar tareeqa: code (Python / JavaScript) ke saath API jorna. Isi page jaisi shakal rakhein: naam “Ahmad AI Agent”, Roman Urdu mein baat, aapki dukaan ki maloomat.</p>
+      </div></div>
+      <div class="card step"><div class="num">4</div><div>
+        <h3>Live karein taake dost istemal karein</h3>
+        <p>App ko <b>Vercel</b> ya <b>GitHub Pages</b> par host karein — wahan se ek public link milta hai jo Muse ke bahar, kisi ke bhi phone par khulta hai. <b>API key kabhi page ke code mein na likhein</b> — key hamesha server wale hisse mein chhupayein, warna koi bhi key chura kar aap ke paise kharch kar sakta hai.</p>
+      </div></div>
+      <div class="card step"><div class="num">5</div><div>
+        <h3>Video wala hissa alag hai</h3>
+        <p>Asli AI video banana chat se alag service hai aur aam tor par paid hoti hai. Is page ka <b>Video Banao</b> tool browser ke andar chhoti animated video bana deta hai — shuruaat aur practice ke liye theek hai, bari cartoon video ke liye paid video API lagegi.</p>
+      </div></div>
+      <div class="card step"><div class="num">6</div><div>
+        <h3>Test karein, phir doston ko dein</h3>
+        <p>Pehle khud har command test karein, ghaltiyan theek karein, phir link doston ko bhejein. Chaahein to baad mein WhatsApp se bhi jor sakte hain taake log wahi se baat karein.</p>
+      </div></div>
+    </div>
+    <div class="warn"><b>Warning:</b> Jo koi “agent banane” ke advance paise maange, woh scam hai. API ki free limit ke baad bill aata hai, is liye pehle free mein seekhein, paisa baad mein lagayein.</div>
+  </section>
+
+  <p class="foot">Ahmad AI Agent — aapka apna assistant. Chat mein command likhein ya upar wale tools istemal karein.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+/* ---------- tabs ---------- */
+var tabs=document.querySelectorAll(".tab");
+tabs.forEach(function(t){t.addEventListener("click",function(){
+  tabs.forEach(function(x){x.classList.remove("active")});
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active")});
+  t.classList.add("active");
+  $("panel-"+t.getAttribute("data-panel")).classList.add("active");
+  if(t.getAttribute("data-panel")==="poster") drawPoster();
+  if(t.getAttribute("data-panel")==="video") drawVideoFrame(0.35);
+});});
+function openPanel(name){
+  tabs.forEach(function(x){x.classList.toggle("active",x.getAttribute("data-panel")===name)});
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active",p.id==="panel-"+name)});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- chat brain (browser ke andar chalne wale tools) ---------- */
+var messages=$("messages");
+function addMsg(text,who){
+  var d=document.createElement("div");
+  d.className="msg "+who;
+  d.innerHTML=esc(text).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  messages.appendChild(d);
+  messages.scrollTop=messages.scrollHeight;
+  return d;
+}
+var topics=["khargosh aur kachhua","billi ki shararat","Sheru Bhai ki dawat","khargosh ki diamond car","bandar aur aam","chuha aur sher"];
+function captionFor(topic,mood){
+  var t=topic||pick(topics);
+  var hooks={
+    funny:["Hansi rokna mushkil ho jayega!","Aakhir mein jo hua, kisi ne socha bhi nahi tha!","Dekho aur hanso — "+t+"!"],
+    kids:["Baccho ke liye mazedaar kahani — "+t+"!","Chhote doston, tayyar ho jao! "+cap(t)+" shuru!","Rang, hansi aur seekh — sab ek saath!"],
+    dukaan:["Aaj ki khaas peshkash — "+t+"!","Quality bhi, qeemat bhi — "+t+" ab dastiyab hai!","Order karein, ghar baithe paayein — "+t+"!"],
+    motivation:["Mehnat kabhi zaya nahi jati — "+t+".","Har din ek naya mauqa hai.","Gir kar uthna hi asal jeet hai — "+t+"."]
+  };
+  var tags={
+    funny:"#FunnyCartoon #Khargosh #Hansi #ViralVideo",
+    kids:"#KidsCartoon #BacchonKiKahani #FunnyCartoon #Khargosh",
+    dukaan:"#Sale #Pakistan #OrderNow #AhmadStore",
+    motivation:"#Motivation #Mehnat #Kamyabi #RomanUrdu"
+  };
+  return pick(hooks[mood]||hooks.funny)+"\n"+cap(t)+" — poori video dekhein aur doston ko bhi bhejein!\n"+(tags[mood]||tags.funny);
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function storyFor(topic){
+  var t=topic||pick(topics);
+  return "**Kahani: "+cap(t)+"**\n\nEk dafa ka zikr hai, ek chhote se gaon mein "+t+" wali ajeeb si baat hui. Sab hairan thay, lekin hamara hero ghabraya nahi. Us ne aqal se kaam liya, doston ki madad li, aur aakhir mein sab hans hans kar lot pot ho gaye.\n\n**Seekh:** Mushkil mein ghabrana nahi, aqal aur sabr se har masla hal ho jata hai.\n\nChaahein to is kahani ka **video script** bhi bana dun? Bas likhein: video script banao";
+}
+function scriptFor(topic){
+  var t=topic||pick(topics);
+  return "**Video Script (30 second) — "+cap(t)+"**\n\n**0-5s (Hook):** Camera zoom — “Ruko! Aaj "+t+" mein kuch bara hone wala hai!”\n**5-15s (Masla):** Hero mushkil mein phans jata hai, dost hairan dekhte hain. Background mein funny music.\n**15-25s (Hal):** Hero aqal lagata hai, sab ki hansi nikal jati hai.\n**25-30s (End):** Sab mil kar kehte hain — “Seekh ye hai: kabhi haar na mano!” Page ka naam screen par.\n\n**Caption:** "+captionFor(t,"kids")+"\n\nUpar **Video Banao** tab mein is title ki chhoti animated video bhi bana sakte hain.";
+}
+function ideaFor(){
+  var ideas=[
+    "**Business idea: WhatsApp par ghar ka khana**\nRoz ka menu status par lagayein, order WhatsApp par lein, payment Cash on Delivery. Shuruaat mein sirf 2-3 dishes rakhein taake kharcha kam rahe.",
+    "**Business idea: Shoes ki online dukaan**\nAchi photo, saaf qeemat, size chart — aur har post par WhatsApp number. Pehle 10 orders par munafa kam rakhein, review jama karein.",
+    "**Business idea: Cartoon page se earning**\nRoz 2 chhoti videos (subah + shaam), ek hi character, ek hi style. Watch time barhega to monetization ka rasta khulega. Caption ke liye main hazir hoon.",
+    "**Business idea: Print-on-demand T-shirt**\nDesign banayein, order aane par hi print karwayein — stock ka kharcha zero. Roman Urdu funny jumlay Pakistan mein khoob chalte hain."
+  ];
+  return pick(ideas)+"\n\nMunafa ka hisaab lagana ho to **Munafa** tab kholein.";
+}
+function planFor(goal){
+  return "**Plan: "+cap(goal)+"**\n\n**Step 1:** Maqsad saaf likhein — kya, kab tak, kitne budget mein.\n**Step 2:** Chhota sa pehla qadam aaj hi lein, perfect hone ka intezaar na karein.\n**Step 3:** Roz 30 minute sirf is kaam ko dein aur progress note karein.\n**Step 4:** Ek haftay baad dekhein kya chala, kya nahi — jo chala usay barhayein.\n**Step 5:** Ghalti ho to rukna nahi, tareeqa badlein.\n\nBataein, pehle step se shuru karein?";
+}
+function extractAfter(text,keys){
+  for(var i=0;i<keys.length;i++){
+    var idx=text.indexOf(keys[i]);
+    if(idx>-1){
+      var rest=text.slice(idx+keys[i].length).replace(/^[\s:،,-]+/,"").replace(/\s*(banao|bana do|likho|chahiye|please|plz)\s*$/i,"").trim();
+      if(rest.length>2) return rest;
+    }
+  }
+  return "";
+}
+function brain(raw){
+  var t=raw.toLowerCase().trim();
+  if(/^(salam|assalam|aoa|hello|hi|hey)\b/.test(t)) return "Walaikum Salam! Main **Ahmad AI Agent** hoon. Caption, kahani, video script, poster, munafa hisaab — jo command dein, hazir hoon. Kya banana hai aaj?";
+  if(/kaise ho|kese ho|kya haal/.test(t)) return "Main theek hoon, shukriya! Aap sunayein — aaj kya kaam hai? Caption banaun, video script likhun ya dukaan ka plan?";
+  if(/kaun ho|tumhara naam|your name|kon ho/.test(t)) return "Mera naam **Ahmad AI Agent** hai — aapka apna assistant. Main Roman Urdu mein baat karta hoon aur chat, video, poster, caption aur munafa hisaab mein madad karta hoon.";
+  if(/shukriya|thanks|thank you|bohat acha|zabardast/.test(t)) return "Bohat shukriya! Khushi hui madad karke. Aur koi command ho to bas likh dein.";
+  if(/allah hafiz|bye|khuda hafiz/.test(t)) return "Allah Hafiz! Jab bhi kaam ho, Ahmad AI Agent hazir hai.";
+  if(/madad|help|kya kar sakte|kya kya/.test(t)) return "**Main ye kaam kar sakta hoon:**\n\n1. **Caption banao** — masalan: “khargosh par caption banao”\n2. **Kahani sunao** — baccho ki mazedaar kahani\n3. **Video script banao** — 30 second ki script + caption\n4. **Video banao** — upar Video tab se animated video download karein\n5. **Poster banao** — dukaan / page ka poster PNG mein\n6. **Munafa hisaab** — product ka munafa nikalein\n7. **Business idea do** — kam budget ke ideas\n8. **Plan banao** — kisi bhi kaam ka step-by-step plan\n\nBas command likh dein!";
+  if(/caption/.test(t)){
+    var topic=extractAfter(t,["caption banao","caption likho","caption"])||t.replace(/caption|banao|bana do|likho|par|ke liye|ka/g,"").trim();
+    return "**Caption tayyar hai:**\n\n"+captionFor(topic.length>2?topic:"","funny")+"\n\nAur chahiye to dobara likhein, naya bana dunga. Zyada options ke liye **Caption** tab bhi hai.";
+  }
+  if(/kahani|story/.test(t)){
+    var st=extractAfter(t,["kahani sunao","kahani banao","kahani"]);
+    return storyFor(st);
+  }
+  if(/script/.test(t)){
+    var sc=extractAfter(t,["script banao","script likho","script"]);
+    return scriptFor(sc);
+  }
+  if(/video/.test(t)){
+    return "Video ke liye upar **Video Banao** tab kholein — title likhein, theme chunein, aur animated video download kar lein. Main aapko wahan le chalta hoon…\n\nAgar pehle script chahiye to likhein: **video script banao**";
+  }
+  if(/poster|photo|image|tasveer/.test(t)){
+    return "Poster ke liye upar **Poster** tab kholein — title aur rang chunein, PNG download kar lein. Main aapko wahan le chalta hoon…";
+  }
+  if(/munafa|profit|hisaab|calculator/.test(t)){
+    return "Munafa ka hisaab **Munafa** tab mein foran nikalta hai — qeemat, kharcha, delivery aur ad likhein. Misal: Rs 2,499 mein becha, kharcha Rs 1,500, delivery Rs 250, ad Rs 200 — bacha **Rs 549** ek order par. Main tab khol deta hoon…";
+  }
+  if(/idea|business|earning|paisa|kamai|online kaam/.test(t)){
+    return ideaFor()+"\n\n**Warning:** Jo app ya shakhs pehle paise maange, woh scam hai — kabhi advance na dein.";
+  }
+  if(/dukaan|store|shop|shoes|fast food|order/.test(t)){
+    return "**Dukaan barhane ke 4 asaan tareeqay:**\n\n1. Roz ek post — achi photo, saaf qeemat, WhatsApp number har post par.\n2. Haftay mein ek dafa chhoti si sale ya free delivery ki peshkash.\n3. Har customer se review maangein aur status par lagayein.\n4. Qeemat rakhne se pehle **Munafa** tab mein hisaab zaroor karein.\n\nPoster banana ho to likhein: **poster banao**";
+  }
+  if(/facebook|page|post|tiktok|viral|monetiz/.test(t)){
+    return "**Page barhane ka formula:**\n\n1. Roz 2 posts — subah aur shaam, ek hi waqt par.\n2. Pehle 3 second mein hook — “Ruko! Ye dekho…”\n3. Ek hi character aur style rakhein taake log pehchanein.\n4. Har post par sawal poochein taake comments aayein.\n\nCaption ke liye likhein: **caption banao** — main foran bana dunga.";
+  }
+  if(/live|doston|public|share|link/.test(t)){
+    return "Is app ko doston tak pohchane aur asal AI dimagh lagane ka poora tareeqa **Live Guide** tab mein step by step diya hai — Gemini API, hosting, aur API key chhupane ki warning ke saath. Main tab khol deta hoon…";
+  }
+  if(/plan|tareeqa|kaise karun|kaise banau|steps/.test(t)){
+    var g=extractAfter(t,["plan banao","plan"])||"aapka kaam";
+    return planFor(g.length>2?g:"aapka kaam");
+  }
+  if(/waqt|time|tarikh|date|din/.test(t)){
+    var now=new Date();
+    return "Aaj **"+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"** hai, aur waqt **"+now.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit"})+"** ho raha hai (aapke phone ke hisaab se).";
+  }
+  var nums=t.match(/\d+(\.\d+)?/g);
+  if(nums&&nums.length>=2&&/[+\-x*\/]|jama|minus|zarb|taqseem|plus/.test(t)){
+    var a=parseFloat(nums[0]),b=parseFloat(nums[1]),r=null,op="";
+    if(/\+|jama|plus/.test(t)){r=a+b;op="+"}
+    else if(/-|minus/.test(t)){r=a-b;op="-"}
+    else if(/x|\*|zarb/.test(t)){r=a*b;op="×"}
+    else if(/\/|taqseem/.test(t)){r=b!==0?a/b:null;op="÷"}
+    if(r!==null) return "**Hisaab:** "+a+" "+op+" "+b+" = **"+(Math.round(r*100)/100)+"**";
+  }
+  return "Samajh gaya! “"+raw.trim()+"” par main is tarah madad kar sakta hoon:\n\n• Is par **caption** chahiye to likhein: caption banao\n• **Kahani** chahiye to: kahani sunao\n• **Video script** chahiye to: video script banao\n• **Plan** chahiye to: plan banao\n\nYa upar wale tools — Video, Poster, Caption, Munafa — seedha istemal karein.";
+}
+var chipsData=["Caption banao","Kahani sunao","Video script banao","Business idea do","Munafa hisaab","Madad"];
+var chipsEl=$("chips");
+chipsData.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c;
+  b.addEventListener("click",function(){sendChat(c)});
+  chipsEl.appendChild(b);
+});
+var typing=document.createElement("div");typing.className="typing";typing.innerHTML="<i></i><i></i><i></i>";
+function sendChat(text){
+  var v=(text||"").trim(); if(!v) return;
+  addMsg(v,"user");
+  messages.appendChild(typing);typing.style.display="flex";messages.scrollTop=messages.scrollHeight;
+  setTimeout(function(){
+    typing.style.display="none"; if(typing.parentNode)typing.parentNode.removeChild(typing);
+    addMsg(brain(v),"bot");
+    var low=v.toLowerCase();
+    if(/video/.test(low)&&!/script/.test(low)) setTimeout(function(){openPanel("video");drawVideoFrame(0.35)},900);
+    else if(/poster|photo|image|tasveer/.test(low)) setTimeout(function(){openPanel("poster");drawPoster()},900);
+    else if(/munafa|profit|hisaab|calculator/.test(low)) setTimeout(function(){openPanel("munafa")},900);
+    else if(/live|doston|public|share/.test(low)) setTimeout(function(){openPanel("guide")},900);
+  },650);
+}
+$("composer").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=$("chatInput").value; $("chatInput").value="";
+  sendChat(v);
+});
+$("chatInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit()}
+});
+$("clearChat").addEventListener("click",function(){messages.innerHTML="";welcome()});
+function welcome(){
+  addMsg("Walaikum Salam! Main **Ahmad AI Agent** hoon — aapka apna assistant.\n\nCommand likhein ya neeche wala button dabayein:\n• Caption banao\n• Kahani sunao\n• Video script banao\n• Business idea do\n\nUpar wale tabs se **video** aur **poster** bhi bana sakte hain.","bot");
+}
+welcome();
+
+/* ---------- shared canvas helpers ---------- */
+function wrapText(ctx,text,x,y,maxW,lineH,maxLines){
+  var words=text.split(/\s+/),line="",lines=[];
+  for(var i=0;i<words.length;i++){
+    var test=line?line+" "+words[i]:words[i];
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i]}
+    else line=test;
+  }
+  if(line)lines.push(line);
+  lines=lines.slice(0,maxLines||4);
+  lines.forEach(function(l,i){ctx.fillText(l,x,y+i*lineH)});
+  return lines.length;
+}
+function drawRabbit(ctx,x,y,s,bounce){
+  ctx.save();ctx.translate(x,y-bounce);ctx.scale(s,s);
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.ellipse(0,0,58,42,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(52,-34,32,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(40,-86,11,34,-0.25,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(64,-88,11,36,0.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffb6c9";
+  ctx.beginPath();ctx.ellipse(40,-86,5,22,-0.25,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(64,-88,5,24,0.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(-58,-8,17,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#173b32";ctx.beginPath();ctx.arc(62,-40,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ff8fab";ctx.beginPath();ctx.arc(82,-30,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#e8e8e8";
+  ctx.beginPath();ctx.ellipse(-28,40,24,10,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(34,40,24,10,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawCarrot(ctx,x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(0.5);
+  ctx.fillStyle="#ff8a00";ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(16,0);ctx.lineTo(0,58);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#19c37d";ctx.lineWidth=7;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-14,-26);ctx.moveTo(0,0);ctx.lineTo(0,-32);ctx.moveTo(0,0);ctx.lineTo(14,-26);ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- video maker ---------- */
+var vid=$("vidCanvas"),vctx=vid.getContext("2d"),vidAnim=null;
+function drawVideoFrame(p){
+  var W=vid.width,H=vid.height,theme=$("vidTheme").value;
+  var sky=vctx.createLinearGradient(0,0,0,H);
+  if(theme==="dukaan"){sky.addColorStop(0,"#3a1c00");sky.addColorStop(.55,"#8a4b00");sky.addColorStop(1,"#ffb020")}
+  else if(theme==="motivation"){sky.addColorStop(0,"#0b1e4b");sky.addColorStop(.6,"#274690");sky.addColorStop(1,"#19c37d")}
+  else{sky.addColorStop(0,"#7ed6ff");sky.addColorStop(.55,"#c8f2ff");sky.addColorStop(1,"#eaffea")}
+  vctx.fillStyle=sky;vctx.fillRect(0,0,W,H);
+  /* sun */
+  var sunX=W*0.82,sunY=130+Math.sin(p*Math.PI*2)*14;
+  vctx.fillStyle=theme==="motivation"?"#ffe9a8":"#ffd93b";
+  vctx.beginPath();vctx.arc(sunX,sunY,52,0,Math.PI*2);vctx.fill();
+  vctx.fillStyle="rgba(255,217,59,.35)";vctx.beginPath();vctx.arc(sunX,sunY,76,0,Math.PI*2);vctx.fill();
+  /* clouds */
+  vctx.fillStyle="rgba(255,255,255,.9)";
+  [[((p*620)%760)-110,180,1],[((p*430+260)%760)-110,290,.7]].forEach(function(c){
+    vctx.beginPath();vctx.ellipse(c[0],c[1],58*c[2],26*c[2],0,0,Math.PI*2);vctx.fill();
+    vctx.beginPath();vctx.ellipse(c[0]+38*c[2],c[1]+6,42*c[2],20*c[2],0,0,Math.PI*2);vctx.fill();
+  });
+  /* hills + ground */
+  vctx.fillStyle=theme==="dukaan"?"#5c3200":"#37b24d";
+  vctx.beginPath();vctx.ellipse(W*0.15,H*0.86,W*0.75,H*0.2,0,Math.PI,0);vctx.fill();
+  vctx.fillStyle=theme==="dukaan"?"#7a4300":"#2f9e44";
+  vctx.beginPath();vctx.ellipse(W*0.9,H*0.9,W*0.8,H*0.22,0,Math.PI,0);vctx.fill();
+  vctx.fillStyle=theme==="dukaan"?"#4a2700":"#27853a";vctx.fillRect(0,H*0.84,W,H*0.16);
+  /* title */
+  var title=$("vidTitle").value.trim()||"Ahmad AI Agent";
+  var sub=$("vidSub").value.trim();
+  var pop=0.92+0.08*Math.sin(Math.min(p*3,1)*Math.PI/2);
+  vctx.save();vctx.translate(W/2,H*0.3);vctx.scale(pop,pop);
+  vctx.textAlign="center";vctx.fillStyle=theme==="khargosh"?"#0b3d2c":"#ffffff";
+  vctx.shadowColor="rgba(0,0,0,.25)";vctx.shadowBlur=10;vctx.shadowOffsetY=4;
+  vctx.font="900 54px Outfit, sans-serif";
+  var n=wrapText(vctx,title,0,0,W-90,62,3);
+  vctx.shadowBlur=0;vctx.font="600 27px Outfit, sans-serif";
+  vctx.fillStyle=theme==="khargosh"?"#14634a":"#ffe9a8";
+  if(sub)wrapText(vctx,sub,0,n*62+16,W-110,34,2);
+  vctx.restore();
+  /* hero */
+  var bounce=Math.abs(Math.sin(p*Math.PI*10))*26;
+  if(theme==="khargosh"){
+    var rx=-90+p*(W+180);
+    drawRabbit(vctx,rx,H*0.78,1.15,bounce);
+    drawCarrot(vctx,W*0.86,H*0.79,1.1);
+  }else if(theme==="dukaan"){
+    vctx.save();vctx.translate(W/2,H*0.72-bounce*0.4);
+    vctx.fillStyle="#ffffff";vctx.beginPath();vctx.roundRect(-150,-70,300,150,22);vctx.fill();
+    vctx.fillStyle="#ff8a00";vctx.beginPath();vctx.roundRect(-165,-108,330,52,16);vctx.fill();
+    vctx.fillStyle="#fff";vctx.font="900 34px Outfit,sans-serif";vctx.textAlign="center";
+    vctx.fillText("SALE!",0,-72);
+    vctx.fillStyle="#173b32";vctx.font="800 30px Outfit,sans-serif";
+    vctx.fillText("Order karein",0,4);
+    vctx.font="600 24px Outfit,sans-serif";vctx.fillStyle="#557065";
+    vctx.fillText("Cash on Delivery",0,42);
+    vctx.restore();
+  }else{
+    var mx=W/2,my=H*0.72-bounce*0.5;
+    vctx.fillStyle="#ffd93b";vctx.beginPath();vctx.arc(mx,my,74,0,Math.PI*2);vctx.fill();
+    vctx.fillStyle="#fff3bf";vctx.beginPath();vctx.arc(mx,my,56,0,Math.PI*2);vctx.fill();
+    vctx.fillStyle="#8a5a00";vctx.font="900 44px Outfit,sans-serif";vctx.textAlign="center";
+    vctx.fillText("A",mx,my+16);
+  }
+  /* footer brand */
+  vctx.fillStyle="rgba(0,0,0,.35)";vctx.beginPath();vctx.roundRect(W/2-150,H-64,300,42,21);vctx.fill();
+  vctx.fillStyle="#fff";vctx.font="700 22px Outfit,sans-serif";vctx.textAlign="center";
+  vctx.fillText("Ahmad AI Agent",W/2,H-36);
+  /* progress */
+  vctx.fillStyle="rgba(255,255,255,.4)";vctx.fillRect(0,H-6,W,6);
+  vctx.fillStyle="#ffb020";vctx.fillRect(0,H-6,W*p,6);
+}
+function playPreview(done){
+  if(vidAnim)cancelAnimationFrame(vidAnim);
+  var start=performance.now(),dur=6000;
+  function frame(now){
+    var p=Math.min((now-start)/dur,1);
+    drawVideoFrame(p);
+    if(p<1)vidAnim=requestAnimationFrame(frame);
+    else if(done)done();
+  }
+  vidAnim=requestAnimationFrame(frame);
+}
+$("vidPlay").addEventListener("click",function(){$("vidStatus").textContent="Preview chal raha hai…";playPreview(function(){$("vidStatus").textContent="Preview khatam. Pasand aaya to “Video banao + Download” dabayein."})});
+["vidTitle","vidSub","vidTheme"].forEach(function(id){$(id).addEventListener("input",function(){drawVideoFrame(0.35)})});
+$("vidRecord").addEventListener("click",function(){
+  var status=$("vidStatus");
+  if(!vid.captureStream||typeof MediaRecorder==="undefined"){
+    status.textContent="Is browser mein video download nahi ho sakta. Chrome browser mein khol kar try karein — preview phir bhi chalega.";
+    playPreview();return;
+  }
+  var mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"].filter(function(m){try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0];
+  if(!mime){status.textContent="Is browser mein video format support nahi hai. Chrome mein try karein.";return}
+  var chunks=[],rec;
+  try{rec=new MediaRecorder(vid.captureStream(30),{mimeType:mime,videoBitsPerSecond:5000000})}
+  catch(e){status.textContent="Video shuru nahi ho saki: "+e.message;return}
+  rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  rec.onstop=function(){
+    var ext=mime.indexOf("mp4")>-1?"mp4":"webm";
+    var blob=new Blob(chunks,{type:mime.split(";")[0]});
+    var url=URL.createObjectURL(blob);
+    status.innerHTML="Video tayyar hai! <a href=\""+url+"\" download=\"ahmad-ai-agent-video."+ext+"\">Yahan dabaa kar download karein</a> ("+Math.max(1,Math.round(blob.size/1024))+" KB). Facebook / TikTok par upload kar dein.";
+    var a=document.createElement("a");a.href=url;a.download="ahmad-ai-agent-video."+ext;document.body.appendChild(a);a.click();a.remove();
+  };
+  status.textContent="Video ban rahi hai… 6 second intezaar karein, page band na karein.";
+  rec.start(200);
+  playPreview(function(){setTimeout(function(){if(rec.state!=="inactive")rec.stop()},250)});
+});
+drawVideoFrame(0.35);
+
+/* ---------- poster maker ---------- */
+var post=$("postCanvas"),pctx=post.getContext("2d");
+var posterThemes={
+  green:["#07332a","#0e9f6e","#ffb020","#ffffff"],
+  sunset:["#4a1400","#ff6b35","#ffd93b","#ffffff"],
+  night:["#0b1e4b","#274690","#7ed6ff","#ffffff"],
+  pink:["#5b1140","#e64980","#ffd6e7","#ffffff"]
+};
+function drawPoster(){
+  var W=post.width,H=post.height,th=posterThemes[$("postTheme").value]||posterThemes.green;
+  var g=pctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);
+  pctx.fillStyle=g;pctx.fillRect(0,0,W,H);
+  pctx.fillStyle="rgba(255,255,255,.10)";
+  [[150,160,190],[950,240,240],[880,940,200],[120,920,150]].forEach(function(c){pctx.beginPath();pctx.arc(c[0],c[1],c[2],0,Math.PI*2);pctx.fill()});
+  pctx.strokeStyle=th[2];pctx.lineWidth=10;pctx.beginPath();pctx.roundRect(44,44,W-88,H-88,36);pctx.stroke();
+  drawRabbit(pctx,W/2,300,1.5,0);
+  pctx.textAlign="center";pctx.fillStyle=th[3];
+  pctx.shadowColor="rgba(0,0,0,.3)";pctx.shadowBlur=12;pctx.shadowOffsetY=5;
+  pctx.font="900 92px Outfit, sans-serif";
+  var n=wrapText(pctx,$("postTitle").value.trim()||"Ahmad AI Agent",W/2,560,W-190,104,2);
+  pctx.shadowBlur=0;pctx.font="600 44px Outfit, sans-serif";pctx.fillStyle=th[2];
+  wrapText(pctx,$("postSub").value.trim(),W/2,560+n*104+26,W-220,56,3);
+  var foot=$("postFoot").value.trim();
+  if(foot){
+    pctx.fillStyle="rgba(0,0,0,.35)";pctx.beginPath();pctx.roundRect(W/2-320,H-168,640,76,38);pctx.fill();
+    pctx.fillStyle="#fff";pctx.font="700 38px Outfit, sans-serif";
+    pctx.fillText(foot,W/2,H-118);
+  }
+}
+["postTitle","postSub","postFoot","postTheme"].forEach(function(id){$(id).addEventListener("input",drawPoster)});
+drawPoster();
+$("postDownload").addEventListener("click",function(){
+  drawPoster();
+  post.toBlob(function(blob){
+    if(!blob){$("postStatus").textContent="Poster download nahi ho saka, dobara try karein.";return}
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="ahmad-poster.png";document.body.appendChild(a);a.click();a.remove();
+    $("postStatus").innerHTML="Poster download ho gaya. Agar download na hua ho to <a href=\""+url+"\" download=\"ahmad-poster.png\">yahan dabayein</a>.";
+  },"image/png");
+});
+
+/* ---------- caption tool ---------- */
+$("capMake").addEventListener("click",function(){
+  var topic=$("capTopic").value.trim(),mood=$("capMood").value;
+  var lines=[captionFor(topic,mood),"",captionFor(topic,mood),"",captionFor(topic,mood)];
+  $("capOut").textContent=lines.join("\n");
+  $("capStatus").textContent="3 captions tayyar hain — jo pasand aaye copy kar lein.";
+});
+$("capCopy").addEventListener("click",function(){
+  var text=$("capOut").textContent.trim();
+  if(!text){$("capStatus").textContent="Pehle “Caption banao” dabayein.";return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){$("capStatus").textContent="Copy ho gaya! Ab Facebook / TikTok par paste kar dein."},
+    function(){$("capStatus").textContent="Copy nahi ho saka — text par ungli rakh kar khud copy kar lein."});
+  }else{$("capStatus").textContent="Text par ungli rakh kar khud copy kar lein."}
+});
+
+/* ---------- munafa ---------- */
+function fmt(n){return "Rs "+Math.round(n).toLocaleString("en-PK")}
+function calcMunafa(){
+  var price=parseFloat($("mPrice").value)||0,cost=parseFloat($("mCost").value)||0,
+      del=parseFloat($("mDelivery").value)||0,ad=parseFloat($("mAd").value)||0,
+      orders=parseFloat($("mOrders").value)||0;
+  var per=price-cost-del-ad,box=$("mResult");
+  if(per<=0){
+    box.className="result bad";
+    box.innerHTML="<div class=\"big\">Nuqsan: "+fmt(Math.abs(per))+" per order</div>Qeemat barhayein ya kharcha kam karein — is qeemat par bechna nuqsan dega.";
+  }else{
+    box.className="result";
+    box.innerHTML="<div class=\"big\">"+fmt(per)+" bacha per order</div>Roz "+orders+" orders hon to mahine ka takreeban <b>"+fmt(per*orders*30)+"</b> munafa (return aur doosre kharche alag niklenge).";
+  }
+}
+["mPrice","mCost","mDelivery","mAd","mOrders"].forEach(function(id){$(id).addEventListener("input",calcMunafa)});
+calcMunafa();
+})();
+</script>
+</body>
+</html>
